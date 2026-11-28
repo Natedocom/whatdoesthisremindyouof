@@ -39,7 +39,7 @@ async function research(url, description) {
 export const WIKI_LOG = [];
 const WIKI_CACHE = new Map();
 export async function wikiIdentity(host) {
-  const ck = String(host || '').toLowerCase(); if (WIKI_CACHE.has(ck)) return WIKI_CACHE.get(ck);
+  if (WIKI_LOG.length > 40) WIKI_LOG.splice(0, WIKI_LOG.length - 20); const ck = String(host || '').toLowerCase(); if (WIKI_CACHE.has(ck)) return WIKI_CACHE.get(ck);
   const r = await wikiIdentity0(host); if (r) WIKI_CACHE.set(ck, r); return r;
 }
 async function wikiIdentity0(host) {
