@@ -1,0 +1,49 @@
+{
+ "n": 15600,
+ "embedding": "BAAI/bge-small-en-v1.5",
+ "extractive": 8400,
+ "by_vertical": {
+  "business": 6112,
+  "advertising": 6171,
+  "politics": 3317
+ },
+ "by_kind": {
+  "case_study": 303,
+  "essay": 697,
+  "podcast": 3917,
+  "framework": 29,
+  "article": 2195,
+  "concept": 914,
+  "person": 8,
+  "ad_campaign": 1258,
+  "company": 3532,
+  "book": 465,
+  "vc_firm": 4,
+  "campaign": 566,
+  "agency": 944,
+  "ballot": 251,
+  "election": 517
+ },
+ "by_source": {
+  "article:a16z": 227,
+  "article:dandad": 299,
+  "article:effie": 19,
+  "article:firstround": 396,
+  "article:nfx": 214,
+  "article:pg": 211,
+  "article:twg": 130,
+  "book": 324,
+  "exa": 43,
+  "fec": 70,
+  "podcast": 3874,
+  "wikipedia": 7909,
+  "article:digiday": 300,
+  "article:tfc": 35,
+  "article:passionfruit": 259,
+  "article:tubefilter": 260,
+  "article:yc": 320,
+  "article:ami": 198,
+  "article:cande": 512
+ },
+ "vc": 701
+}

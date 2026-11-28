@@ -1,0 +1,10 @@
+{
+  "name": "whatdoesthisremindyouof",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Paste a business, campaign or agency URL; get historical analogues, ranked insights and a playbook from an open, sourced archive.",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": { "test:local": "node eval/local_smoke.mjs" }
+}

@@ -1,0 +1,316 @@
+[
+ {
+  "url": "talkstreetmedia.com",
+  "v": "advertising",
+  "hint": [
+   "street",
+   "interview",
+   "ugc",
+   "video",
+   "reaction"
+  ]
+ },
+ {
+  "url": "wiedenkennedy.com",
+  "v": "advertising",
+  "hint": [
+   "agency",
+   "creative"
+  ]
+ },
+ {
+  "url": "droga5.com",
+  "v": "advertising",
+  "hint": [
+   "agency",
+   "creative"
+  ]
+ },
+ {
+  "url": "vidovo.com",
+  "v": "advertising",
+  "hint": [
+   "creator",
+   "ugc",
+   "marketplace"
+  ]
+ },
+ {
+  "url": "ledgetalent.com",
+  "v": "advertising",
+  "hint": [
+   "creator",
+   "talent",
+   "skate"
+  ]
+ },
+ {
+  "url": "ogilvy.com",
+  "v": "advertising",
+  "hint": [
+   "agency"
+  ]
+ },
+ {
+  "url": "72andsunny.com",
+  "v": "advertising",
+  "hint": [
+   "agency"
+  ]
+ },
+ {
+  "url": "mischiefusa.com",
+  "v": "advertising",
+  "hint": [
+   "agency"
+  ]
+ },
+ {
+  "url": "grin.co",
+  "v": "advertising",
+  "hint": [
+   "influencer",
+   "creator"
+  ]
+ },
+ {
+  "url": "whalar.com",
+  "v": "advertising",
+  "hint": [
+   "creator",
+   "influencer"
+  ]
+ },
+ {
+  "url": "jellysmack.com",
+  "v": "advertising",
+  "hint": [
+   "creator",
+   "video"
+  ]
+ },
+ {
+  "url": "thetradedesk.com",
+  "v": "advertising",
+  "hint": [
+   "programmatic",
+   "ad"
+  ]
+ },
+ {
+  "url": "glossier.com",
+  "v": "business",
+  "hint": [
+   "beauty",
+   "dtc",
+   "skincare"
+  ]
+ },
+ {
+  "url": "warbyparker.com",
+  "v": "business",
+  "hint": [
+   "eyewear",
+   "glasses",
+   "dtc"
+  ]
+ },
+ {
+  "url": "liquiddeath.com",
+  "v": "business",
+  "hint": [
+   "water",
+   "beverage",
+   "brand"
+  ]
+ },
+ {
+  "url": "notion.so",
+  "v": "business",
+  "hint": [
+   "saas",
+   "productivity",
+   "software"
+  ]
+ },
+ {
+  "url": "stripe.com",
+  "v": "business",
+  "hint": [
+   "payment",
+   "fintech"
+  ]
+ },
+ {
+  "url": "brex.com",
+  "v": "business",
+  "hint": [
+   "fintech",
+   "card",
+   "finance"
+  ]
+ },
+ {
+  "url": "mercury.com",
+  "v": "business",
+  "hint": [
+   "bank",
+   "fintech"
+  ]
+ },
+ {
+  "url": "chime.com",
+  "v": "business",
+  "hint": [
+   "bank",
+   "fintech"
+  ]
+ },
+ {
+  "url": "a16z.com",
+  "v": "business",
+  "hint": [
+   "venture",
+   "vc",
+   "invest"
+  ]
+ },
+ {
+  "url": "sequoiacap.com",
+  "v": "business",
+  "hint": [
+   "venture",
+   "vc",
+   "invest"
+  ]
+ },
+ {
+  "url": "foundersfund.com",
+  "v": "business",
+  "hint": [
+   "venture",
+   "vc",
+   "invest"
+  ]
+ },
+ {
+  "url": "tartinebakery.com",
+  "v": "business",
+  "hint": [
+   "bakery",
+   "food",
+   "restaurant",
+   "local"
+  ]
+ },
+ {
+  "url": "mrrooter.com",
+  "v": "business",
+  "hint": [
+   "plumb",
+   "home",
+   "service",
+   "franchise"
+  ]
+ },
+ {
+  "url": "offmarketwork.com",
+  "v": [
+   "business",
+   "advertising"
+  ],
+  "hint": [
+   "freelance",
+   "job",
+   "gig",
+   "marketplace"
+  ]
+ },
+ {
+  "url": "actblue.com",
+  "v": "politics",
+  "hint": [
+   "fundrais",
+   "donat",
+   "democrat"
+  ]
+ },
+ {
+  "url": "winred.com",
+  "v": "politics",
+  "hint": [
+   "fundrais",
+   "donat",
+   "republican"
+  ]
+ },
+ {
+  "url": "runforsomething.net",
+  "v": "politics",
+  "hint": [
+   "candidate",
+   "recruit",
+   "progressive"
+  ]
+ },
+ {
+  "url": "emilyslist.org",
+  "v": "politics",
+  "hint": [
+   "women",
+   "candidate",
+   "democrat"
+  ]
+ },
+ {
+  "url": "clubforgrowth.org",
+  "v": "politics",
+  "hint": [
+   "conservative",
+   "pac"
+  ]
+ },
+ {
+  "url": "swingleft.org",
+  "v": "politics",
+  "hint": [
+   "volunteer",
+   "election"
+  ]
+ },
+ {
+  "url": "indivisible.org",
+  "v": "politics",
+  "hint": [
+   "grassroots",
+   "organiz"
+  ]
+ },
+ {
+  "url": "mobilize.us",
+  "v": "politics",
+  "hint": [
+   "volunteer",
+   "event",
+   "organiz"
+  ]
+ },
+ {
+  "url": "dccc.org",
+  "v": "politics",
+  "hint": [
+   "democrat",
+   "house",
+   "campaign"
+  ]
+ },
+ {
+  "url": "heritage.org",
+  "v": "politics",
+  "hint": [
+   "policy",
+   "conservative",
+   "think"
+  ]
+ }
+]

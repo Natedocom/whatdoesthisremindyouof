@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Match — What does this remind you of?</title>
+<meta name="description" content="Paste a business, campaign or agency URL. We read it, search thousands of sourced historical cases, and rank the insights that apply.">
+<meta name="theme-color" content="#f5f7fb">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23111b32'/%3E%3Ctext x='16' y='22' font-family='ui-sans-serif,system-ui,sans-serif' font-size='20' font-weight='600' text-anchor='middle' fill='%23f5f7fb'%3E%3F%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="tool">
+<a class="skip" href="#match">Skip to the matcher</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="logo" href="index.html">whatdoesthisremindyouof</a>
+    <nav class="nav" aria-label="Site">
+      <a href="app.html" class="on" aria-current="page">Match</a>
+      <a href="#explore">Explore</a>
+      <a href="#ask">Ask</a>
+      <a href="open.html#algorithm">How it works</a>
+      <a href="video.html">Video</a>
+      <a href="open.html">Open source</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="tool-hero wrap">
+  <form id="match" class="matcher" autocomplete="off">
+    <div class="modes" role="radiogroup" aria-label="Section">
+      <label><input type="radio" name="mode" value="all" checked><span>All</span></label>
+      <label><input type="radio" name="mode" value="business"><span>Business &amp; VC</span></label>
+      <label><input type="radio" name="mode" value="politics"><span>Politics</span></label>
+      <label><input type="radio" name="mode" value="advertising"><span>Advertising</span></label>
+    </div>
+    <label class="f"><span>Website</span>
+      <input id="url" type="text" inputmode="url" placeholder="yourcompany.com" spellcheck="false"></label>
+    <label class="f"><span>Or describe it <em>(optional, adds context)</em></span>
+      <textarea id="desc" rows="2" placeholder="e.g. We film street-interview reaction ads for DTC brands, fixed price, no retainer."></textarea></label>
+    <div class="row">
+      <button class="btn" type="submit" id="go">What does this remind me of?</button>
+      <button class="btn ghost" type="button" id="clear">Clear</button>
+    </div>
+    <div class="examples" aria-label="Examples"><span>Try</span>
+      <button type="button" data-url="talkstreetmedia.com">talkstreetmedia.com</button>
+      <button type="button" data-url="wk.com">wk.com</button>
+      <button type="button" data-url="glossier.com">glossier.com</button>
+      <button type="button" data-url="a16z.com">a16z.com</button>
+      <button type="button" data-url="actblue.com">actblue.com</button>
+      <button type="button" data-url="runforsomething.net">runforsomething.net</button>
+    </div>
+    <p class="fine" id="corpus-line">We fetch the page you paste, profile it with Google Gemini, then rank analogues from our open archive. Nothing is stored.</p>
+  </form>
+  <section id="results" class="results" aria-live="polite" hidden></section>
+</section>
+
+<section id="explore" class="wrap block">
+  <div class="head"><h2>Explore the archive</h2><p id="explore-sub">Search every case, campaign, ad, essay, book and podcast in the index.</p></div>
+  <form id="xform" class="tools" autocomplete="off">
+    <input id="q" type="search" placeholder="e.g. agency that stopped pitching, insurgent primary, testimonial ads" aria-label="Search the archive">
+    <div class="chips" id="filters" role="group" aria-label="Filter by section">
+      <button type="button" class="chip on" data-f="all">All</button><button type="button" class="chip" data-f="business">Business</button><button type="button" class="chip" data-f="politics">Politics</button><button type="button" class="chip" data-f="advertising">Advertising</button>
+    </div>
+  </form>
+  <p class="count" id="count" aria-live="polite"></p>
+  <div id="grid" class="xlist"></div>
+</section>
+
+<section id="ask" class="wrap block">
+  <div class="head"><h2>Ask</h2><p>Ask about the exact problem you're working on. Answers come from Gemini, grounded in archive entries and cited. Run a match first to give it your context.</p></div>
+  <div class="chat" role="region" aria-label="Advisor chat">
+    <div class="chat-banner" id="chat-banner">Grounded in the archive · cites its sources · not legal or financial advice</div>
+    <div id="log" class="log" aria-live="polite"></div>
+    <div class="quick" id="quick"></div>
+    <form id="chat-form" class="chat-form" autocomplete="off">
+      <input id="chat-in" type="text" placeholder="Describe the problem you're stuck on" aria-label="Message">
+      <button class="btn" type="submit">Send</button>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span>Summaries are derived and may contain errors. Verify at each source. <a href="open.html">Licences &amp; sources</a></span>
+    <span><a href="index.html">Home</a> · <a href="open.html#algorithm">Algorithm</a></span>
+  </div>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

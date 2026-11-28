@@ -1,0 +1,7 @@
+data/raw/
+.netlify/
+node_modules/
+*.log
+.env
+.env.*
+__pycache__/

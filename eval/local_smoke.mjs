@@ -1,0 +1,23 @@
+// Local smoke test: runs the function handlers in-process. usage: node eval/local_smoke.mjs talkstreetmedia.com
+import analyze from '../netlify/functions/analyze.mjs';
+import match from '../netlify/functions/match.mjs';
+import synth from '../netlify/functions/synthesize.mjs';
+const url = process.argv[2] || 'talkstreetmedia.com';
+const call = async (h, data) => { const r = await h(new Request('http://x/api', { method: 'POST', body: JSON.stringify(data), headers: { 'content-type': 'application/json' } })); return r.json(); };
+let t = Date.now();
+const a = await call(analyze, { url, mode: process.argv[3] || 'all' });
+console.log('analyze', Date.now() - t, 'ms', a.basis, a.error || '', JSON.stringify(a.profile, null, 1).slice(0, 1500));
+t = Date.now();
+const m = await call(match, { profile: a.profile, mode: 'all' });
+console.log('match', Date.now() - t, 'ms', m.error || '', m.corpus_size);
+for (const e of (m.results || []).slice(0, 15)) console.log(' ', e.rank, e.score, e.kind, '|', e.title, '|', e.slot || '');
+t = Date.now();
+const ids = m.results.map(e => e.id).slice(0, 24);
+const [sa, sb] = await Promise.all([call(synth, { profile: a.profile, ids, part: 'a' }), call(synth, { profile: a.profile, ids, part: 'b' })]);
+console.log('synth', Date.now() - t, 'ms', sa.ms, sb.ms, sa.error || '', sb.error || '');
+console.log('HEADLINE', sa.headline);
+for (const x of sa.analogues || []) console.log(' A', x.applicability, x.entry.title, '—', x.takeaway);
+for (const x of sb.insights || []) console.log(' I', x.rank_score, x.insight);
+for (const x of sa.risks || []) console.log(' R', x.risk);
+for (const x of sb.playbook || []) console.log(' P', x.when, x.step);
+for (const x of sb.reading || []) console.log(' F', x.entry.kind, x.entry.title, x.entry.sources[0].url);
