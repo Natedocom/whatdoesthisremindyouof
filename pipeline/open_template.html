@@ -31,7 +31,7 @@
   <ul class="licence">
     <li><b>Code</b> — MIT</li>
     <li><b>Derived summaries &amp; lessons</b> — CC BY 4.0. Wikipedia excerpts stay CC BY-SA 4.0 with attribution.</li>
-    <li><b>GitHub</b> — <a href="https://github.com/Natedocom/whatdoesthisremindyouof" target="_blank" rel="noopener">github.com/Natedocom/whatdoesthisremindyouof</a></li>
+    <li><b>GitHub</b> — public repository coming soon</li>
   </ul>
 
   <h2>The archive: {N} entries</h2>
@@ -49,7 +49,7 @@
   </ul>
 
   <h2 id="algorithm">The insight algorithm</h2>
-  <p>Five stages turn a URL into ranked analogues, risks, insights, a playbook and reading. Every weight is a named constant in <code>netlify/functions/lib/rank.mjs</code>; the full write-up is <a href="https://github.com/Natedocom/whatdoesthisremindyouof/blob/main/INSIGHT-ALGORITHM.md" target="_blank" rel="noopener">INSIGHT-ALGORITHM.md</a>.</p>
+  <p>Five stages turn a URL into ranked analogues, risks, insights, a playbook and reading. Every weight is a named constant in <code>netlify/functions/lib/rank.mjs</code>; the full write-up (INSIGHT-ALGORITHM.md) ships with the code.</p>
   <ol class="rules">
     <li><b>Profile.</b> We read the homepage and up to two inner pages server-side (with a reader fallback for JavaScript-only sites, and the organisation’s Wikipedia article if the site blocks us). An AI model, or a rules-plus-neighbours fallback when it is unavailable, maps it to the archive’s vocabulary: vertical, industries, business model, stage, channels, challenges, keywords.</li>
     <li><b>Hybrid retrieval.</b> BM25 over the profile’s keywords and analogue queries, then two rounds of pseudo-relevance feedback in embedding space (384-d bge-small vectors): the best lexical hits form a centroid, and every entry is scored by its cosine to it. This surfaces cases that share an idea but no words with your site.</li>

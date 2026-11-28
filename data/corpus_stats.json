@@ -1,28 +1,28 @@
 {
- "n": 15600,
+ "n": 15603,
  "embedding": "BAAI/bge-small-en-v1.5",
- "extractive": 8400,
+ "extractive": 6693,
  "by_vertical": {
-  "business": 6112,
-  "advertising": 6171,
-  "politics": 3317
+  "business": 6259,
+  "advertising": 5992,
+  "politics": 3352
  },
  "by_kind": {
-  "case_study": 303,
+  "case_study": 365,
   "essay": 697,
-  "podcast": 3917,
-  "framework": 29,
-  "article": 2195,
-  "concept": 914,
-  "person": 8,
-  "ad_campaign": 1258,
-  "company": 3532,
-  "book": 465,
+  "podcast": 3918,
+  "framework": 48,
+  "article": 2197,
+  "concept": 949,
+  "person": 53,
+  "ad_campaign": 1228,
+  "company": 3442,
+  "book": 467,
   "vc_firm": 4,
-  "campaign": 566,
-  "agency": 944,
-  "ballot": 251,
-  "election": 517
+  "campaign": 581,
+  "agency": 885,
+  "election": 518,
+  "ballot": 251
  },
  "by_source": {
   "article:a16z": 227,
@@ -36,7 +36,7 @@
   "exa": 43,
   "fec": 70,
   "podcast": 3874,
-  "wikipedia": 7909,
+  "wikipedia": 7912,
   "article:digiday": 300,
   "article:tfc": 35,
   "article:passionfruit": 259,
@@ -45,5 +45,5 @@
   "article:ami": 198,
   "article:cande": 512
  },
- "vc": 701
+ "vc": 721
 }

@@ -5,13 +5,13 @@ import { semantic } from './rank.mjs';
 import VOCAB from '../data/vocab.json' with { type: 'json' };
 
 const RX = {
-  politics: /\b(paid for by|for congress|for senate|for mayor|for governor|for state|for city council|campaign|candidate|vote|voters|elect(ed|ion)?|donate|volunteer|congress(ional)?|senate|mayor|council|district|ballot|super ?pac|pac\b|political|democrat(ic)?|republican|legislat\w+|caucus|primary|constituents|grassroots|organizing)\b/gi,
+  politics: /\b(paid for by|for congress|for senate|for mayor|for governor|for state|for city council|campaign|candidate|vote|voters|elect(ed|ion)?|donate|volunteer|congress(ional)?|senate|mayor|council|district|ballot|super ?pac|pac\b|political|politics|democrat(ic)?|republican|think tank|conservative|right-wing|left-wing|liberal|progressive|public policy|policy (research|analysis)|lobby\w*|advocacy|legislat\w+|caucus|primary|constituents|grassroots|organizing)\b/gi,
   advertising: /\b(agency|agencies|advertis\w*|ad campaigns?|creative (studio|agency|work|director)|for brands|brand partners|our clients|clients include|marketing (agency|services|platform)|influencer\w*|creators?|ugc|social media marketing|media buying|programmatic|public relations|talent management|production company|tv commercials|ad spots|storytelling|case studies|our work)\b/gi,
   commerce: /\b(add to cart|shop now|shop all|free shipping|checkout|our products|buy now|in stock|sign up free|get started|pricing|book (a|an) (appointment|service)|schedule service|locations?|near you|order online|menu|franchise|bank(ing)?|accounts?|loans?|apply now|download the app|jobs?|freelanc\w+|hire|plumb\w*|hvac|drain|repair|roofing|electrician|dental|clinic|bakery|restaurant|cafe|salon|real estate)\b/gi,
   vc: /\b(venture|portfolio|founders|invest(ing|ors|ment|s)?|fund\b|funds\b|seed|series a|limited partners|\blps?\b|capital|backed)\b/gi,
 };
 const MODEL_RULES = [
-  [/no retainer|fixed[- ]price|from \$\d|packages?\b|flat fee|per video/i, 'productized service'], [/retainer/i, 'agency retainer'],
+  [/no retainer|fixed[- ]price|from \$\d|packages?\b|flat fee|per video/i, 'productized service'], [/(?<!no |without |zero )retainers?\b(?! required)/i, 'agency retainer'],
   [/subscription|per month|\/mo\b|monthly plan|annual plan/i, 'subscription'], [/free plan|free tier|freemium|start for free/i, 'freemium'],
   [/marketplace|take rate|creators apply|sellers on|vendors on/i, 'marketplace take rate'], [/\b(locations|visit us|our (stores|shops|cafes|bakeries))\b/i, 'retail stores'], [/pre-?order|order online|national shipping|ships nationwide/i, 'DTC ecommerce'], [/donate|contribut(e|ion)|chip in/i, 'donations & small-dollar fundraising'],
   [/franchis/i, 'franchise'], [/shop now|add to cart|free shipping|our products/i, 'DTC ecommerce'], [/book a demo|request a demo|contact sales/i, 'direct sales'],
@@ -77,14 +77,24 @@ export function heuristicProfile({ site, description, mode, host }) {
   const isVc = vertical === 'business' && (dens.vc > 12 || vcVote / tot > 0.45) && /\b(venture|portfolio|we invest|fund)\b/i.test(text);
   // facets: neighbour vote (same vertical first) + rules
   const facet = (f, n) => { const c = new Map(); nb.forEach((i, r) => { const e = S.entries[i]; const w = (e.v === vertical ? 1 : 0.4) / (1 + r * 0.1); for (const t of e[f] || []) c.set(t, (c.get(t) || 0) + w); }); return [...c.entries()].sort((a, b) => b[1] - a[1]).slice(0, n).map(x => x[0]); };
-  const bm = [...new Set([...MODEL_RULES.filter(([rx]) => rx.test(text)).map(x => x[1]), ...facet('bm', MODEL_RULES.filter(([rx]) => rx.test(text)).length >= 2 ? 0 : 1)])].filter(x => VOCAB.business_models.includes(x)).slice(0, 4);
-  const gtm = [...new Set([...GTM_RULES.filter(([rx]) => rx.test(text)).map(x => x[1]), ...facet('gtm', 2)])].filter(x => VOCAB.gtm.includes(x)).slice(0, 4);
+  let bm = [...new Set([...MODEL_RULES.filter(([rx]) => rx.test(text)).map(x => x[1]), ...facet('bm', MODEL_RULES.filter(([rx]) => rx.test(text)).length >= 2 ? 0 : 1)])].filter(x => VOCAB.business_models.includes(x)).slice(0, 4);
+  let gtm = [...new Set([...GTM_RULES.filter(([rx]) => rx.test(text)).map(x => x[1]), ...facet('gtm', 2)])].filter(x => VOCAB.gtm.includes(x)).slice(0, 4);
+  if (vertical === 'advertising') {
+    const SVC = ['agency retainer', 'productized service', 'project-based services', 'marketplace take rate', 'talent management commission', 'platform & API', 'subscription', 'usage-based'];
+    bm = bm.filter(x => !['wholesale', 'retail stores', 'DTC ecommerce', 'franchise'].includes(x) || MODEL_RULES.some(([rx, t]) => t === x && rx.test(head)));
+    if (!bm.some(x => SVC.includes(x))) bm.unshift(/\b(platform|software|dashboard|self-serve)\b/i.test(head) ? 'platform & API' : 'agency retainer');
+  }
+  if (/\b(no|without|zero) retainers?\b/i.test(text)) bm = bm.filter(x => x !== 'agency retainer');
+  if (vertical !== 'politics') gtm = gtm.filter(x => !['grassroots organizing', 'door-to-door & canvassing', 'digital organizing'].includes(x));
   let industries = [...new Set([...ruleInd.slice(0, 3), ...facet('ind', 3)])].slice(0, 4); if (vertical === 'politics' && !industries.includes('political campaigns')) industries = ['political campaigns', ...industries].slice(0, 3);
   if (vertical === 'advertising' && !industries.some(x => /advertising|creator|social|public relations/.test(x))) industries = ['advertising & marketing services', ...industries].slice(0, 3);
   if (isVc && !industries.includes('venture capital & investing')) industries = ['venture capital & investing', ...industries].slice(0, 3);
   const name = (site && site.site_name) || (site && site.title ? site.title.split(/\s[|\u2013\u2014:-]\s|\s\|\s/)[0].trim() : '') || host || 'Your organization';
   const firstSentence = (pageText.match(/[A-Z][^.!?\n]{30,180}[.!?]/) || [''])[0];
-  const one = (site && site.description) || (description || '').slice(0, 200) || (site && site.headings && site.headings[0]) || firstSentence;
+  const missionS = (pageText.replace(/\n/g, ' . ').match(/[A-Z][^.!?]{0,40}\b(we are|we're|our mission|we (build|help|make|design|believe|develop|formulate|promote|serve|manage|connect|turn)|is (a|an|the) )[^.!?]{20,200}[.!?]/) || [''])[0].trim();
+  const generic = (t) => !t || t.length < 25 || /^(home|homepage|welcome)\b|homepage$/i.test(t.trim());
+  const heads1 = site && site.headings ? site.headings.find(h => !generic(h)) : '';
+  const one = (site && site.description) || (description || '').slice(0, 200) || missionS || (site && site.title && !generic(site.title) && site.title.length > 30 ? site.title : '') || heads1 || firstSentence;
   const offer = [site && site.headings ? site.headings.slice(0, 3).join(' · ') : '', description || ''].filter(Boolean).join(' — ').slice(0, 260) || one;
   return {
     name: name.slice(0, 80), one_liner: (one || name).slice(0, 260), vertical, is_vc: isVc, offer, customer: '', pricing: (text.match(/\$\s?\d[\d,]*(\.\d+)?\s*(\/\s?\w+|per \w+)?/) || [''])[0],

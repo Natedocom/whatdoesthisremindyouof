@@ -36,26 +36,49 @@ async function research(url, description) {
 }
 // No-model fallback when the site can't be read: find the organisation's Wikipedia article via pages that link
 // to its domain (official-website links) or a title search on the domain stem, and use its lead as the description.
-async function wikiIdentity(host) {
+export const WIKI_LOG = [];
+const WIKI_CACHE = new Map();
+export async function wikiIdentity(host) {
+  const ck = String(host || '').toLowerCase(); if (WIKI_CACHE.has(ck)) return WIKI_CACHE.get(ck);
+  const r = await wikiIdentity0(host); if (r) WIKI_CACHE.set(ck, r); return r;
+}
+async function wikiIdentity0(host) {
   host = String(host || '').replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0].toLowerCase(); if (!host) return null;
   const stem = host.split('.')[0].replace(/[^a-z0-9]/g, '');
-  const norm = (t) => t.toLowerCase().replace(/\(.*?\)/g, '').replace(/[^a-z0-9]/g, '');
+  const norm = (t) => t.toLowerCase().replace(/\(.*?\)/g, '').replace(/^the\s+/, '').replace(/[^a-z0-9]/g, '');
   const api = async (q) => { const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 6500);
-    try { const r = await fetch('https://en.wikipedia.org/w/api.php?format=json&origin=*&' + q, { headers: { 'user-agent': 'whatdoesthisremindyouof/1.0 (https://whatdoesthisremindyouof.com/open.html)' }, signal: ctl.signal }); return r.ok ? r.json() : null; } catch { return null; } finally { clearTimeout(t); } };
-  let titles = [];
-  const [ex, sr] = await Promise.all([api('action=query&list=exturlusage&euprotocol=https&eunamespace=0&eulimit=50&euquery=' + encodeURIComponent(host)), api('action=query&list=search&srlimit=5&srsearch=' + encodeURIComponent(stem))]);
-  if (ex && ex.query) titles = ex.query.exturlusage.map(x => x.title);
+    try { const r = await fetch('https://en.wikipedia.org/w/api.php?format=json&origin=*&' + q, { headers: { 'user-agent': 'whatdoesthisremindyouof/1.0 (https://whatdoesthisremindyouof.com/open.html)' }, signal: ctl.signal }); if (!r.ok) WIKI_LOG.push(r.status); return r.ok ? r.json() : null; } catch (e) { WIKI_LOG.push(String(e.name || e).slice(0, 40)); return null; } finally { clearTimeout(t); } };
+  let [ex, exw, sr, sq] = await Promise.all([
+    api('action=query&list=exturlusage&euprotocol=https&eunamespace=0&eulimit=50&euquery=' + encodeURIComponent(host)),
+    api('action=query&list=exturlusage&euprotocol=https&eunamespace=0&eulimit=50&euquery=' + encodeURIComponent('www.' + host)),
+    api('action=query&list=search&srlimit=6&srsearch=' + encodeURIComponent(stem)),
+    api('action=query&list=search&srlimit=6&srsearch=' + encodeURIComponent('"' + host + '"'))]);
+  if (!(sr && sr.query && (sr.query.search.length || sr.query.searchinfo?.suggestion))) { await new Promise(r => setTimeout(r, 250)); const again = await api('action=query&list=search&srlimit=6&srinfo=suggestion|totalhits&srsearch=' + encodeURIComponent(stem)); if (again) sr = again; }
+  const linked = new Set([...(ex && ex.query ? ex.query.exturlusage : []), ...(exw && exw.query ? exw.query.exturlusage : []), ...(sq && sq.query ? sq.query.search : [])].map(x => x.title));
+  let titles = [...linked];
   if (sr && sr.query) titles.push(...sr.query.search.map(x => x.title));
-  let sug = sr && sr.query && sr.query.searchinfo && sr.query.searchinfo.suggestion;
+  const sug = sr && sr.query && sr.query.searchinfo && sr.query.searchinfo.suggestion;
   if (sug) { const s2 = await api('action=query&list=search&srlimit=5&srsearch=' + encodeURIComponent(sug)); if (s2 && s2.query) titles.push(...s2.query.search.map(x => x.title)); }
-  if (!titles.length) { const e2 = await api('action=query&list=exturlusage&euprotocol=http&eunamespace=0&eulimit=50&euquery=' + encodeURIComponent('www.' + host)); if (e2 && e2.query) titles = e2.query.exturlusage.map(x => x.title); }
-  const score = (t) => { const n = norm(t); if (n === stem) return 3; if (n.startsWith(stem) || stem.startsWith(n) && n.length > 3) return 2; if (n.includes(stem) || (stem.includes(n) && n.length > 4)) return 1; return 0; };
-  const best = [...new Set(titles)].map(t => [t, score(t)]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1])[0];
-  if (!best) return null;
-  const pg = await api('action=query&prop=extracts&exintro=1&explaintext=1&redirects=1&titles=' + encodeURIComponent(best[0]));
-  const page = pg && pg.query && Object.values(pg.query.pages)[0];
-  if (!page || !page.extract || page.extract.length < 120 || /may refer to/i.test(page.extract.slice(0, 200))) return null;
-  return { title: page.title, text: page.extract.slice(0, 3000), url: 'https://en.wikipedia.org/wiki/' + encodeURIComponent(page.title.replace(/ /g, '_')) };
+  const score = (t) => { const n = norm(t); let sc = 0; if (n === stem) sc = 3; else if (n.startsWith(stem) || (stem.startsWith(n) && n.length > 3)) sc = 2; else if (n.includes(stem) || (stem.includes(n) && n.length > 4)) sc = 1; return sc ? sc + (linked.has(t) ? 1.5 : 0) : 0; };
+  const cands = [...new Set(titles)].map(t => [t, score(t)]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 4).map(x => x[0]);
+  WIKI_LOG.push('t' + titles.length + ' c' + cands.length + ' s' + (sug || '-'));
+  if (!cands.length) return null;
+  const pg = await api('action=query&prop=extracts|pageprops&ppprop=disambiguation&exintro=1&explaintext=1&exlimit=4&redirects=1&titles=' + encodeURIComponent(cands.join('|')));
+  const pages = pg && pg.query ? Object.values(pg.query.pages) : [];
+  const redir = new Map(((pg && pg.query && pg.query.redirects) || []).map(r => [r.from, r.to]));
+  const out = [];
+  for (const c of cands) {
+    const page = pages.find(x => x.title === (redir.get(c) || c));
+    if (!page || !page.extract || page.extract.length < 80 || (page.pageprops && 'disambiguation' in page.pageprops) || /may refer to/i.test(page.extract.slice(0, 200)) || out.some(o => o.title === page.title)) continue;
+    const isLinked = linked.has(c) || linked.has(page.title);
+    const orgish = /\b(advertising|agency|company|corporation|organi[sz]ation|campaign|committee|foundation|think tank|firm|startup|brand|platform|non-?profit|political|bank|fund|retailer|restaurant|bakery|chain|franchise)\b/i.test(page.extract.slice(0, 400));
+    const placeish = /\b(village|municipality|river|mountain|album|song|film|novel|species|genus|car manufacturer)\b/i.test(page.extract.slice(0, 300));
+    if (!isLinked && (!orgish || placeish)) continue;
+    out.push({ title: page.title, text: page.extract.slice(0, 3000), url: 'https://en.wikipedia.org/wiki/' + encodeURIComponent(page.title.replace(/ /g, '_')) });
+  }
+  WIKI_LOG.push('o' + out.length + ' p' + pages.length);
+  if (!out.length) return null;
+  const best = out[0]; best.alts = out; return best;
 }
 export async function buildProfile({ url, description, mode }) {
   const t0 = Date.now();
@@ -63,7 +86,21 @@ export async function buildProfile({ url, description, mode }) {
   if (url) {
     const wikiP = wikiIdentity(url).catch(() => null); // started in parallel; used only if the site can't be read
     site = await readSite(url, { budgetMs: 6000 });
-    if (site.ok) basis = 'website';
+    if (site.ok) {
+      basis = 'website';
+      // thin homepages (no meta description): borrow the org's Wikipedia lead if it clearly describes the same org
+      if (!site.description && site.via !== 'wikipedia') {
+        const w = await Promise.race([wikiP, new Promise(r => setTimeout(() => r(null), Math.max(300, 7500 - (Date.now() - t0))))]);
+        if (w) {
+          const tok = (x) => String(x).toLowerCase().match(/[a-z]{5,}/g) || [];
+          const freq = new Map(); for (const t of tok(site.pages.map(p => p.text).join(' '))) freq.set(t, (freq.get(t) || 0) + 1);
+          const top = new Set([...freq.entries()].sort((a, b) => b[1] - a[1]).slice(0, 60).map(x => x[0]));
+          const scored = (w.alts || [w]).map(c => [c, new Set(tok(c.text).filter(t => top.has(t))).size]).sort((a, b) => b[1] - a[1]);
+          const ov = scored[0][1]; const wb = scored[0][0];
+          if (ov >= 4) { const w = wb; site.description = w.text.split(/(?<=\.)\s/).slice(0, 2).join(' ').slice(0, 300); site.pages.push({ url: w.url, title: w.title, text: w.text }); site.wiki = w.url; }
+        }
+      }
+    }
     else {
       const w = await Promise.race([wikiP, new Promise(r => setTimeout(() => r(null), Math.max(800, 8000 - (Date.now() - t0))))]);
       if (w) { basis = 'wikipedia'; notes = { text: `${w.title} (Wikipedia): ${w.text}`, sources: [w.url] };
@@ -76,7 +113,7 @@ export async function buildProfile({ url, description, mode }) {
   if (site && site.ok && site.via !== 'wikipedia') parts.push(siteDigest(site));
   if (notes && notes.text) parts.push(`Research notes (web search):\n${notes.text}`);
   if (mode && mode !== 'all') parts.push(`The user selected the "${mode}" section.`);
-  if (!parts.length) throw Object.assign(new Error(site && site.reason === 'bad_url' ? 'That URL doesn\'t look valid.' : `We couldn't read ${url}. Add a one-line description and try again.`), { status: 422 });
+  if (!parts.length) throw Object.assign(new Error(site && site.reason === 'bad_url' ? 'That URL doesn\'t look valid.' : `We couldn't read ${url}. Add a one-line description and try again.`), { status: 422, detail: { site: site && site.reason, wiki: WIKI_LOG.slice(-6) } });
   let p = null, engine = 'gemini';
   if (llmStatus().available) {
     try {
@@ -85,6 +122,10 @@ export async function buildProfile({ url, description, mode }) {
     } catch (e) { p = null; var llmErr = String(e.message || e).slice(0, 160); }
   }
   if (!p) { engine = 'heuristic'; p = heuristicProfile({ site: site && site.ok ? site : null, description, mode, host: site && site.host }); }
+  // guard: brand-facing marketing businesses (creator/UGC marketplaces, agencies, adtech, PR) belong to the advertising section
+  { const I = p.industries || [], B = p.business_models || [];
+    const adInd = ['advertising & marketing services', 'creator economy', 'public relations'];
+    if (p.vertical === 'business' && !p.is_vc && (adInd.includes(I[0]) || (I.includes('creator economy') && (B.includes('marketplace take rate') || B.includes('talent management commission'))) || (I.filter(x => adInd.includes(x)).length >= 2))) p.vertical = 'advertising'; }
   if (mode && mode !== 'all' && VOCAB.verticals.includes(mode)) p.vertical = mode;
   for (const [f, en] of [['industries', VOCAB.industries], ['business_models', VOCAB.business_models], ['stages', VOCAB.stages], ['gtm', VOCAB.gtm], ['challenges', VOCAB.challenges]])
     p[f] = (p[f] || []).filter(x => en.includes(x)).slice(0, 6);

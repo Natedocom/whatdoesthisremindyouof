@@ -122,5 +122,9 @@ export function searchText(qtext, { mode = 'all', k = 30 } = {}) {
   const res = [];
   for (let i = 0; i < S.N; i++) { const e = S.entries[i]; if (!allowed(e)) continue; res.push([i, 0.55 * sem[i] + 0.45 * lex[i] / lmax - (e.x ? 0.02 : 0)]); }
   res.sort((x, y) => y[1] - x[1]);
-  return res.slice(0, k).map(([i, s], n) => publicEntry(S.entries[i], { rank: n + 1, score: +s.toFixed(4) }));
+  // diversity caps: <=3 per FEC/publication group, <=2 per podcast show
+  const cnt = {}; const out = [];
+  for (const r of res) { const e = S.entries[r[0]]; const g = e.show ? 'show:' + e.show : e.sty === 'wikipedia' ? null : e.sty; const cap = e.show ? 2 : 3;
+    if (g) { if ((cnt[g] || 0) >= cap) continue; cnt[g] = (cnt[g] || 0) + 1; } out.push(r); if (out.length >= k) break; }
+  return out.map(([i, s], n) => publicEntry(S.entries[i], { rank: n + 1, score: +s.toFixed(4) }));
 }
