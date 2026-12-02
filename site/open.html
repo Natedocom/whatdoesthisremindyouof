@@ -3,19 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Open source | What does this remind you of?</title>
-<meta property="og:title" content="Open source | What does this remind you of?">
-<meta property="og:type" content="website">
-<meta property="og:description" content="How the archive is built, how the insight algorithm ranks it, licences and code.">
-<meta property="og:url" content="https://whatdoesthisremindyouof.com/open">
-<meta property="og:image" content="https://whatdoesthisremindyouof.com/assets/og.png">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://whatdoesthisremindyouof.com/assets/og.png">
+<title>Open source — What does this remind you of?</title>
 <meta name="description" content="How the archive is built, how the insight algorithm ranks it, licences and code.">
 <meta name="theme-color" content="#f5f7fb">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="/favicon.ico" sizes="32x32">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23111b32'/%3E%3Ctext x='16' y='22' font-family='ui-sans-serif,system-ui,sans-serif' font-size='20' font-weight='600' text-anchor='middle' fill='%23f5f7fb'%3E%3F%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -38,9 +29,9 @@
   </div>
 
   <ul class="licence">
-    <li><b>Code</b>: MIT</li>
-    <li><b>Derived summaries &amp; lessons</b>: CC BY 4.0. Wikipedia excerpts stay CC BY-SA 4.0 with attribution.</li>
-    <li><b>GitHub</b>: public repository coming soon</li>
+    <li><b>Code</b> — MIT</li>
+    <li><b>Derived summaries &amp; lessons</b> — CC BY 4.0. Wikipedia excerpts stay CC BY-SA 4.0 with attribution.</li>
+    <li><b>GitHub</b> — <a href="https://github.com/Natedocom/whatdoesthisremindyouof" target="_blank" rel="noopener">github.com/Natedocom/whatdoesthisremindyouof</a></li>
   </ul>
 
   <h2>The archive: 15,603 entries</h2>
@@ -64,19 +55,19 @@
       <tr><td><a href="https://www.campaignlive.com" target="_blank" rel="noopener">Campaign / AMI</a></td><td>198</td><td>Citation + derived lessons</td></tr>
       <tr><td><a href="https://www.thinkwithgoogle.com" target="_blank" rel="noopener">Think with Google</a></td><td>130</td><td>Case-study citation + lessons</td></tr>
       <tr><td><a href="https://www.fec.gov/data/" target="_blank" rel="noopener">OpenFEC</a></td><td>70</td><td>Presidential fundraising facts</td></tr>
-      <tr><td><a href="https://exa.ai" target="_blank" rel="noopener">Web search (Exa): street-interview &amp; UGC ad sources</a></td><td>43</td><td>Citation + derived lessons</td></tr>
+      <tr><td><a href="https://exa.ai" target="_blank" rel="noopener">Web search (Exa) — street-interview &amp; UGC ad sources</a></td><td>43</td><td>Citation + derived lessons</td></tr>
       <tr><td><a href="https://www.techforcampaigns.org" target="_blank" rel="noopener">Tech for Campaigns</a></td><td>35</td><td>Citation + derived lessons</td></tr>
       <tr><td><a href="https://www.effie.org" target="_blank" rel="noopener">Effie</a></td><td>19</td><td>Effectiveness case citation + lessons</td></tr>
     </tbody>
   </table></div>
   <ul class="rules">
-    <li><b>Copyrighted books, essays, podcasts, articles</b>: citation, a short summary and lessons in our own words, and a link. No full text or transcripts.</li>
-    <li><b>Public data</b> (FEC): used directly with attribution.</li>
-    <li><b>Contract-gated sources</b>: not ingested (Hoopla, Libby/OverDrive, WorldCat, WARC, Ad Age).</li>
+    <li><b>Copyrighted books, essays, podcasts, articles</b> — citation, a short summary and lessons in our own words, and a link. No full text or transcripts.</li>
+    <li><b>Public data</b> (FEC) — used directly with attribution.</li>
+    <li><b>Contract-gated sources</b> — not ingested (Hoopla, Libby/OverDrive, WorldCat, WARC, Ad Age).</li>
   </ul>
 
   <h2 id="algorithm">The insight algorithm</h2>
-  <p>Five stages turn a URL into ranked analogues, risks, insights, a playbook and reading. Every weight is a named constant in <code>netlify/functions/lib/rank.mjs</code>; the full write-up (INSIGHT-ALGORITHM.md) ships with the code.</p>
+  <p>Five stages turn a URL into ranked analogues, risks, insights, a playbook and reading. Every weight is a named constant in <code>netlify/functions/lib/rank.mjs</code>; the full write-up is <a href="https://github.com/Natedocom/whatdoesthisremindyouof/blob/main/INSIGHT-ALGORITHM.md" target="_blank" rel="noopener">INSIGHT-ALGORITHM.md</a>.</p>
   <ol class="rules">
     <li><b>Profile.</b> We read the homepage and up to two inner pages server-side (with a reader fallback for JavaScript-only sites, and the organisation’s Wikipedia article if the site blocks us). An AI model, or a rules-plus-neighbours fallback when it is unavailable, maps it to the archive’s vocabulary: vertical, industries, business model, stage, channels, challenges, keywords.</li>
     <li><b>Hybrid retrieval.</b> BM25 over the profile’s keywords and analogue queries, then two rounds of pseudo-relevance feedback in embedding space (384-d bge-small vectors): the best lexical hits form a centroid, and every entry is scored by its cosine to it. This surfaces cases that share an idea but no words with your site.</li>

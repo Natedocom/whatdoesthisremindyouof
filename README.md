@@ -1,41 +1,32 @@
 # What does this remind you of?
 
-**Live:** https://whatdoesthisremindyouof.com
+**Live site:** [whatdoesthisremindyouof.com](https://whatdoesthisremindyouof.com)
 
-Paste a website (or a one-line description) of a business, VC firm, political campaign or ad agency. The engine reads the
-site, profiles it in a controlled vocabulary, and retrieves the companies, campaigns, ads, essays, books and podcast
-episodes it rhymes with from a ~15,600-entry archive — then ranks analogues, risks, insights, a dated playbook and
-further reading, every claim linked to its source.
+Paste a website (or a one-line description) of a business, VC firm, political campaign, or ad agency. The engine reads the site, profiles it in a controlled vocabulary, and retrieves the companies, campaigns, ads, essays, books, and podcast episodes it rhymes with from a ~15,600-entry archive. It then ranks analogues, risks, insights, a dated playbook, and further reading — every claim linked to its source.
 
-* How ranking works: [INSIGHT-ALGORITHM.md](INSIGHT-ALGORITHM.md)
-* Eval loop (36 URLs across business/VC, politics, advertising): `eval/urls.json`, `node eval/run_eval.mjs <base|local>`
+## How matching works
 
-## Layout
+1. **Profile** the pasted site (or a fallback description / Wikipedia lead).
+2. **Retrieve** similar archive entries with hybrid search: BM25 keywords plus two rounds of pseudo-relevance feedback over bundled embeddings (no query-time model required).
+3. **Score** each candidate (semantic, tag overlap, lexical, transferability, source quality, vertical, recency).
+4. **Diversify** the list (MMR, source caps, guaranteed success/failure/book/podcast/essay slots).
+5. **Synthesize** ranked insights and a playbook. If a Gemini key is set server-side, an LLM writes the synthesis and may cite only retrieved entries; otherwise lessons from those entries are ranked by retrieval strength and overlap with the profile.
 
-| Path | What |
-|---|---|
-| `site/` | Static frontend (index, app = Match / Explore / Ask, open source page) |
-| `netlify/functions/*.mjs` | `/api/analyze`, `/api/match`, `/api/synthesize`, `/api/search`, `/api/chat` |
-| `netlify/functions/lib/` | site reader, profile (LLM + heuristic), retrieval & scoring (`rank.mjs`), synthesis |
-| `netlify/functions/data/` | bundled corpus (gzipped JSON) + int8 vectors — loaded once per warm function |
-| `pipeline/` | harvesters (Wikipedia, podcasts, essays/trade press, books, FEC), enrichment, index build |
-| `data/enriched/` | normalised entries (derived text, CC BY 4.0) |
-| `data/vocab.json` | the controlled vocabulary |
-
-## Run it
-
-```bash
-npm i -g netlify-cli
-netlify dev                      # site + functions locally
-node eval/run_eval.mjs local     # in-process eval
-```
-
-`GEMINI_API_KEY` (optional, server-side only) enables the model path for profiles, synthesis and chat. Without it — or if
-the key is out of quota — everything falls back to the LLM-free path (rules + archive neighbours for the profile,
-lesson ranking for synthesis, retrieval-only chat).
-
-Rebuild the index: `pip install fastembed numpy` then `python3 pipeline/build_index.py` (embeds with `BAAI/bge-small-en-v1.5`, cached).
+The weights, stages, and fallbacks are documented in [INSIGHT-ALGORITHM.md](INSIGHT-ALGORITHM.md).
 
 ## Licences
 
-Code MIT ([LICENSE](LICENSE)). Data: see [DATA-LICENSE.md](DATA-LICENSE.md).
+- **Code:** MIT ([LICENSE](LICENSE))
+- **Derived summaries, lessons, and tags:** CC BY 4.0 (see [DATA-LICENSE.md](DATA-LICENSE.md)). Wikipedia excerpts remain CC BY-SA 4.0 with attribution. Copyrighted works are cited and linked; no full text or transcripts are stored.
+
+## Run it locally
+
+```bash
+npm i -g netlify-cli
+netlify dev                      # site + functions
+node eval/run_eval.mjs local     # in-process eval (36 URLs)
+```
+
+`GEMINI_API_KEY` is optional and must stay server-side (Netlify function env). Without it, or when the key is out of quota, the LLM-free path runs automatically.
+
+Rebuild the index: `pip install fastembed numpy`, then `python3 pipeline/build_index.py` (embeds with `BAAI/bge-small-en-v1.5`, cached). Raw harvest text lives in `data/raw/` and is gitignored.

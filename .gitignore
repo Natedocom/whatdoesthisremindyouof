@@ -1,7 +1,18 @@
+# Raw harvested text (not published; derived entries in data/enriched/ are)
 data/raw/
+
+# Secrets and local env — never commit
+.env
+.env.*
+secrets/
+*.pem
+id_rsa
+id_rsa.pub
+.secrets/
+
+# Local / generated
 .netlify/
 node_modules/
 *.log
-.env
-.env.*
 __pycache__/
+.DS_Store
