@@ -19,6 +19,10 @@ LABEL={'wikipedia':('Wikipedia','https://en.wikipedia.org','Company, campaign, a
  'article:passionfruit':('Passionfruit','https://passionfru.it','Creator-economy citation + lessons'),
  'article:twg':('Think with Google','https://www.thinkwithgoogle.com','Case-study citation + lessons'),
  'article:tfc':('Tech for Campaigns','https://www.techforcampaigns.org','Citation + derived lessons'),
+ 'archive:lrc':('The Living Room Candidate (Museum of the Moving Image)','https://www.livingroomcandidate.org','Presidential campaign ad metadata + summary in our own words + link'),
+ 'archive:duke_adviews':("Duke AdViews vintage TV commercials (via Internet Archive)",'https://archive.org/details/adviews','Ad metadata grouped by brand/product + summary in our own words + link'),
+ 'archive:loc':('Library of Congress Prints &amp; Photographs','https://www.loc.gov/pictures/','Catalogue metadata + short description + link'),
+ 'archive:adcouncil':('Ad Council campaigns','https://www.adcouncil.org/about-us/our-history','Campaign metadata + summary in our own words + link'),
  'exa':('Web search (Exa) — street-interview &amp; UGC ad sources','https://exa.ai','Citation + derived lessons')}
 rows=[]
 for k,n in sorted(bs.items(),key=lambda x:-x[1]):

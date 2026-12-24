@@ -57,6 +57,10 @@ async function wikiIdentity0(host) {
   const linked = new Set([...(ex && ex.query ? ex.query.exturlusage : []), ...(exw && exw.query ? exw.query.exturlusage : []), ...(sq && sq.query ? sq.query.search : [])].map(x => x.title));
   let titles = [...linked];
   if (sr && sr.query) titles.push(...sr.query.search.map(x => x.title));
+  if (!(sr && sr.query && sr.query.search.length)) { // e.g. "wiedenkennedy" -> "Wieden+Kennedy": prefix search still finds it
+    const os = await api('action=opensearch&limit=6&search=' + encodeURIComponent(stem));
+    if (Array.isArray(os) && Array.isArray(os[1])) titles.push(...os[1].filter(t => !/^List of/i.test(t)));
+  }
   const sug = sr && sr.query && sr.query.searchinfo && sr.query.searchinfo.suggestion;
   if (sug) { const s2 = await api('action=query&list=search&srlimit=5&srsearch=' + encodeURIComponent(sug)); if (s2 && s2.query) titles.push(...s2.query.search.map(x => x.title)); }
   const score = (t) => { const n = norm(t); let sc = 0; if (n === stem) sc = 3; else if (n.startsWith(stem) || (stem.startsWith(n) && n.length > 3)) sc = 2; else if (n.includes(stem) || (stem.includes(n) && n.length > 4)) sc = 1; return sc ? sc + (linked.has(t) ? 1.5 : 0) : 0; };
@@ -66,7 +70,7 @@ async function wikiIdentity0(host) {
   const pg = await api('action=query&prop=extracts|pageprops&ppprop=disambiguation&exintro=1&explaintext=1&exlimit=4&redirects=1&titles=' + encodeURIComponent(cands.join('|')));
   const pages = pg && pg.query ? Object.values(pg.query.pages) : [];
   const redir = new Map(((pg && pg.query && pg.query.redirects) || []).map(r => [r.from, r.to]));
-  const out = [];
+  let out = [];
   for (const c of cands) {
     const page = pages.find(x => x.title === (redir.get(c) || c));
     if (!page || !page.extract || page.extract.length < 80 || (page.pageprops && 'disambiguation' in page.pageprops) || /may refer to/i.test(page.extract.slice(0, 200)) || out.some(o => o.title === page.title)) continue;
@@ -78,6 +82,17 @@ async function wikiIdentity0(host) {
   }
   WIKI_LOG.push('o' + out.length + ' p' + pages.length);
   if (!out.length) return null;
+  if (out.length > 1) {
+    // several same-stem candidates (e.g. heritage.org: Heritage New Zealand vs The Heritage Foundation):
+    // prefer the article whose external links include this exact domain (archive.org snapshots count)
+    const el = await api('action=query&prop=extlinks&ellimit=500&redirects=1&titles=' + encodeURIComponent(out.map(o => o.title).join('|')));
+    const pages2 = el && el.query ? Object.values(el.query.pages) : [];
+    const linksHost = (t) => { const pg2 = pages2.find(x => x.title === t); return ((pg2 && pg2.extlinks) || []).some(l => {
+      let u = String(l['*'] || ''); const m = u.match(/web\.archive\.org\/web\/[0-9*]+\/(https?:\/\/.+)$/); if (m) u = m[1];
+      try { return new URL(u).hostname.replace(/^www\./, '').toLowerCase() === host; } catch { return false; } }); };
+    const official = out.filter(o => linksHost(o.title));
+    if (official.length) { const rest = out.filter(o => !official.includes(o)); out = [...official, ...rest]; WIKI_LOG.push('official:' + official.map(o => o.title).join('/')); }
+  }
   const best = out[0]; best.alts = out; return best;
 }
 export async function buildProfile({ url, description, mode }) {

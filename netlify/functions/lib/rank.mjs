@@ -7,7 +7,7 @@ const FACETS = { ind: 0.30, bm: 0.24, ch: 0.20, gtm: 0.16, st: 0.10 };
 const PFIELD = { ind: 'industries', bm: 'business_models', ch: 'challenges', gtm: 'gtm', st: 'stages' };
 export const QUALITY = { wikipedia: 0.75, book: 0.85, fec: 0.9, podcast: 0.6, 'article:pg': 0.9, 'article:firstround': 0.85, 'article:nfx': 0.85, 'article:a16z': 0.8, 'article:yc': 0.85,
   'article:effie': 0.85, 'article:dandad': 0.8, 'article:twg': 0.72, 'article:wwp': 0.78, 'article:ami': 0.72, 'article:tubefilter': 0.62, 'article:passionfruit': 0.62, 'article:digiday': 0.65,
-  'article:cande': 0.72, 'article:tfc': 0.8, exa: 0.65 };
+  'article:cande': 0.72, 'archive:lrc': 0.8, 'archive:adcouncil': 0.8, 'archive:duke_adviews': 0.72, 'archive:loc': 0.68, 'article:tfc': 0.8, exa: 0.65 };
 const FAST = new Set(['creator economy', 'social media', 'AI & machine learning', 'crypto & web3', 'advertising & marketing services', 'political campaigns']);
 
 function facetScore(S, profile, e) {
@@ -57,7 +57,11 @@ export function retrieve(profile, { mode = 'all', k = 40, exclude = [], context 
   for (const i of cand) { smax = Math.max(smax, sem[i]); smin = Math.min(smin, sem[i]); lmax = Math.max(lmax, lex[i]); }
   const fast = (profile.industries || []).some(x => FAST.has(x));
   // --- Stage 3: scoring layer
-  const scored = cand.map(i => {
+  // open ad-archive entries are scored even when they fall outside the semantic/lexical candidate pool,
+  // so the archive slot below can pick the most relevant one
+  const isArchIdx = (i) => String(S.entries[i].sty || '').startsWith('archive:');
+  const archExtra = idx.filter(i => isArchIdx(i) && !cand.includes(i));
+  const scoredAll = [...cand, ...archExtra].map(i => {
     const e = S.entries[i];
     const semN = (sem[i] - smin) / Math.max(1e-6, smax - smin);
     const fs = facetScore(S, profile, e);
@@ -71,7 +75,8 @@ export function retrieve(profile, { mode = 'all', k = 40, exclude = [], context 
     if (e.x) score -= 0.025; // extractive (no derived lessons yet)
     if (e.k === 'concept' && fs.score < 0.2) score -= 0.02;
     return { i, score, parts: { sem: +semN.toFixed(3), cos: +sem[i].toFixed(3), facet: +fs.score.toFixed(3), lex: +lexN.toFixed(3), transfer, quality, vertical, recency }, hits: fs.hits };
-  }).sort((x, y) => y.score - x.score).slice(0, 220);
+  }).sort((x, y) => y.score - x.score);
+  const scored = scoredAll.filter(x => !archExtra.includes(x.i)).slice(0, 220);
   // --- Stage 4: diversified selection (MMR + group caps + outcome/format slots)
   const picked = []; const groupCount = {}; const lambda = 0.78;
   const groupOf = (e) => e.show ? 'show:' + e.show : (e.sty || 'x');
@@ -110,6 +115,32 @@ export function retrieve(profile, { mode = 'all', k = 40, exclude = [], context 
   while (nCase < 7 && extra.length) {
     const it = extra.shift(); const j = picked.indexOf(it); if (j >= 0) picked.splice(j, 1);
     it.slot = it.slot || 'case'; picked.splice(Math.min(14 + nCase, picked.length), 0, it); nCase++;
+  }
+  // archive slot: surface up to 2 open ad-archive entries (Library of Congress, Duke AdViews, Living Room
+  // Candidate, Ad Council) in the top 24 when they fit the profile's vertical or share a specific industry tag.
+  const ARCH_GENERIC = new Set(['advertising & marketing services', 'political campaigns', 'advocacy & nonprofits']);
+  const isArch = (it) => isArchIdx(it.i);
+  const pInd = new Set((profile.industries || []).filter(x => !ARCH_GENERIC.has(x)));
+  const archFits = (it) => { const e = S.entries[it.i];
+    if (e.v === profile.vertical) return true;
+    if (profile.vertical === 'business' && e.v === 'advertising') return (e.ind || []).some(x => pInd.has(x));
+    return false; };
+  const archHave = picked.slice(0, 24).filter(isArch).length;
+  if (archHave < 2) {
+    const sharedInd = (it) => (S.entries[it.i].ind || []).filter(x => pInd.has(x)).length;
+    const pool = scoredAll.filter(it => isArch(it) && !picked.slice(0, 24).includes(it) && archFits(it))
+      .sort((a, b) => (sharedInd(b) > 0) - (sharedInd(a) > 0) || b.score - a.score); // category match first, then score
+    const chosen = pool.slice(0, 2 - archHave);
+    if (chosen.length === 2 && S.entries[chosen[0].i].sty === S.entries[chosen[1].i].sty) {
+      const alt = pool.find(o => S.entries[o.i].sty !== S.entries[chosen[0].i].sty);
+      if (alt) chosen[1] = alt; // prefer two different archives when both fit
+    }
+    const spots = [17, 21];
+    for (const it of chosen) {
+      const j = picked.indexOf(it); if (j >= 0) picked.splice(j, 1);
+      it.slot = it.slot || 'archive';
+      picked.splice(Math.min(spots.shift() ?? 21, picked.length), 0, it);
+    }
   }
   return picked.slice(0, k).map((it, n) => publicEntry(S.entries[it.i], { rank: n + 1, score: +it.score.toFixed(4), parts: it.parts, matched_tags: [...new Set(it.hits)], slot: it.slot || null }));
 }
